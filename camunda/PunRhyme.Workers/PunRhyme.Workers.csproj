@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-PunRhyme.Workers-c5763ff3-93a0-424c-afa8-fb0e363d9f47</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Camunda.Orchestration.Sdk" Version="10.2.6" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="9.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PunRhyme.Core\PunRhyme.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../processes/*.bpmn" LinkBase="processes" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
