@@ -6,7 +6,7 @@ Pun-rhyme generation orchestrated by Camunda 8.10, using the official C# SDK (`C
 |---|---|
 | `PunRhyme.Core` | Domain and logic. **No Camunda dependency.** |
 | `PunRhyme.Workers` | Deploys `processes/*.bpmn` at startup, one thin handler per job type |
-| `PunRhyme.Api` | `POST /rhymes` starts the `generate-rhyme` process |
+| `PunRhyme.Api` | `POST /rhymes` runs the `generate-rhyme` process and returns the judged rhyme |
 | `PunRhyme.Tests` | Tests of Core, no Camunda needed |
 
 A handler does only three things: read variables, call Core, and return the result.
@@ -25,6 +25,27 @@ curl -X POST http://localhost:5137/rhymes \
 ```
 
 Follow the instance in Operate at http://localhost:8080/operate.
+
+`POST /rhymes` waits for the process to finish (at most 90 s) and answers:
+
+| Status | Body | When |
+|---|---|---|
+| 200 | `{rhyme, pun, score, reason, processInstanceKey}` | Ended at *Rhyme judged* |
+| 422 | `{outcome: "noRhymePassed" \| "noApprovedPun", processInstanceKey}` | Ended without an approved rhyme |
+| 504 | `{outcome: "timeout"}` | Still running, or stuck on an incident: check Operate |
+| 503 | `{outcome: "camundaUnavailable"}` | The cluster can't be reached |
+
+The API has HTTP retries turned off (`HttpRetry:MaxAttempts` = 1 in `appsettings.json`): starting a process is not idempotent, so a retried request would start a second run.
+
+## Generate from the website
+
+The Next.js app uses this process instead of calling Gemini directly when it runs with `RHYME_BACKEND=camunda`. Start the cluster, workers and API as above, then from the repo root:
+
+```bash
+RHYME_BACKEND=camunda npm run dev
+```
+
+Open http://localhost:3000 and generate as usual. Every click is a process instance in Operate. Set `CAMUNDA_RHYME_API_URL` if the API isn't on http://localhost:5137. Without `RHYME_BACKEND`, the app calls Gemini directly, as before.
 
 ## The process: `generate-rhyme`
 
