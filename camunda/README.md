@@ -45,7 +45,17 @@ The Next.js app uses this process instead of calling Gemini directly when it run
 RHYME_BACKEND=camunda npm run dev
 ```
 
-Open http://localhost:3000 and generate as usual. Every click is a process instance in Operate. Set `CAMUNDA_RHYME_API_URL` if the API isn't on http://localhost:5137. Without `RHYME_BACKEND`, the app calls Gemini directly, as before.
+Open http://localhost:3000 and generate as usual. Every click is a process instance in Operate. Set `CAMUNDA_RHYME_API_URL` if the API isn't on http://localhost:5137. Without `RHYME_BACKEND`, the app calls Gemini directly.
+
+## Watch a request live
+
+Live instances show in **Operate**, not in Camunda Modeler, which is for editing the process. A request takes about 10–20 s and Operate refreshes every few seconds, so you see a few snapshots of it, not an animation.
+
+1. In Operate (http://localhost:8080/operate, local login `demo` / `demo`), open **Processes → Generate pun rhyme** and leave the default **Running** filter on, before you click anything.
+2. Click **Generate** on the website.
+3. When the instance appears in the list, open it. You'll see the active steps marked as it moves, for example the 8 parallel rhyme runs, then `judge`, then the end event.
+
+To look at a request afterwards, turn on the **Finished** filter. The `npm run dev` terminal logs each request's instance key (`generate-rhyme <key>: 200`), which you can search for in Operate.
 
 ## The process: `generate-rhyme`
 
@@ -71,12 +81,3 @@ Rhyme requested → Count attempt → Generate puns → ┌ Write and check a rh
   Try it: `GOOGLE_API_KEY=wrong dotnet run --project PunRhyme.Workers`, then start an instance.
 - **Business** (best rhyme scores below 6): `judge` throws the BPMN error `NO_APPROVED_PUN`. The boundary event catches it, and the process ends at *No approved pun* with `verdict` kept. No incident.
   Try it: `c8ctl create pi --id=generate-rhyme --variables='{"item":"scarf","language":"en","minScore":11}'`
-
-## Phases
-
-- [x] **0**: environment check and solution skeleton
-- [x] **1**: start → `generate-puns` (hardcoded) → end, deployed from code, started through the API
-- [x] **2**: `generate-puns → select-pun → write-rhyme → check-rhyme → judge`, with Gemini; `check-rhyme` is pure code with unit tests
-- [x] **3**: loop gateway (max 2 times), parallel multi-instance over 8 puns, retries and incidents, BPMN error with a boundary event
-
-`select-pun` from Phase 2 was removed: with all 8 puns written in parallel, `judge` picks the best one instead.
