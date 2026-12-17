@@ -2,6 +2,8 @@
 
 Pun-rhyme generation orchestrated by Camunda 8.10, using the official C# SDK (`Camunda.Orchestration.Sdk` 10.x).
 
+To run it together with the website and watch requests live in Operate, see the [main README](../README.md).
+
 | Project | Role |
 |---|---|
 | `PunRhyme.Core` | Domain and logic. **No Camunda dependency.** |
@@ -12,6 +14,8 @@ Pun-rhyme generation orchestrated by Camunda 8.10, using the official C# SDK (`C
 A handler does only three things: read variables, call Core, and return the result.
 
 ## Run (local cluster on http://localhost:8080)
+
+From this folder:
 
 ```bash
 c8ctl cluster start                              # if not already running
@@ -36,26 +40,6 @@ Follow the instance in Operate at http://localhost:8080/operate.
 | 503 | `{outcome: "camundaUnavailable"}` | The cluster can't be reached |
 
 The API has HTTP retries turned off (`HttpRetry:MaxAttempts` = 1 in `appsettings.json`): starting a process is not idempotent, so a retried request would start a second run.
-
-## Generate from the website
-
-The Next.js app uses this process instead of calling Gemini directly when it runs with `RHYME_BACKEND=camunda`. Start the cluster, workers and API as above, then from the repo root:
-
-```bash
-RHYME_BACKEND=camunda npm run dev
-```
-
-Open http://localhost:3000 and generate as usual. Every click is a process instance in Operate. Set `CAMUNDA_RHYME_API_URL` if the API isn't on http://localhost:5137. Without `RHYME_BACKEND`, the app calls Gemini directly.
-
-## Watch a request live
-
-Live instances show in **Operate**, not in Camunda Modeler, which is for editing the process. A request takes about 10–20 s and Operate refreshes every few seconds, so you see a few snapshots of it, not an animation.
-
-1. In Operate (http://localhost:8080/operate, local login `demo` / `demo`), open **Processes → Generate pun rhyme** and leave the default **Running** filter on, before you click anything.
-2. Click **Generate** on the website.
-3. When the instance appears in the list, open it. You'll see the active steps marked as it moves, for example the 8 parallel rhyme runs, then `judge`, then the end event.
-
-To look at a request afterwards, turn on the **Finished** filter. The `npm run dev` terminal logs each request's instance key (`generate-rhyme <key>: 200`), which you can search for in Operate.
 
 ## The process: `generate-rhyme`
 
